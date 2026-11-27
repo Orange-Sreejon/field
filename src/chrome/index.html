@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: file: https: http:"
+    />
+    <title>Field</title>
+    <link rel="stylesheet" href="chrome.css" />
+  </head>
+  <body>
+    <aside id="sidebar">
+      <div id="field-wrap">
+        <input
+          id="field"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Search or enter address"
+          aria-label="Search or enter address"
+        />
+      </div>
+      <ul id="tabs" role="tablist" aria-label="Tabs"></ul>
+      <button id="new-tab" type="button" title="New tab (Ctrl+T)">+</button>
+    </aside>
+
+    <div id="suggest" hidden role="listbox" aria-label="Suggestions"></div>
+
+    <main id="views"></main>
+
+    <script src="chrome.js"></script>
+  </body>
+</html>

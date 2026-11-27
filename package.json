@@ -1,0 +1,13 @@
+{
+  "name": "field",
+  "productName": "Field",
+  "version": "0.1.0",
+  "description": "A quiet browser for Windows: one field, vertical tabs, nothing else.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
