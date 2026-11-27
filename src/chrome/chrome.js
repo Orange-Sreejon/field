@@ -10,6 +10,12 @@ const tabList = document.getElementById('tabs');
 const newTabButton = document.getElementById('new-tab');
 const views = document.getElementById('views');
 const suggest = document.getElementById('suggest');
+const shield = document.getElementById('shield');
+const shieldText = document.createElement('span');
+const shieldDot = document.createElement('span');
+shieldText.className = 'text';
+shieldDot.className = 'dot';
+shield.append(shieldDot, shieldText);
 
 const blank = document.createElement('div');
 blank.className = 'blank';
@@ -198,6 +204,7 @@ function activateTab(id) {
 
   field.value = tab.url ? displayUrl(tab.url) : '';
   updateBlank();
+  refreshShield();
   saveSessionSoon();
   if (tab.view) tab.view.focus();
 }
@@ -270,12 +277,14 @@ function attachPageEvents(tab, view) {
   view.addEventListener('did-stop-loading', () => {
     tab.loading = false;
     tab.el.classList.remove('loading');
+    refreshShield();
   });
 
   view.addEventListener('did-navigate', (event) => {
     tab.url = event.url;
     if (tab.id === activeId) field.value = displayUrl(tab.url);
     addHistory(tab.url, tab.title || hostOf(tab.url));
+    refreshShield();
     saveSessionSoon();
   });
 
@@ -465,6 +474,65 @@ const commands = {
   },
 };
 
+/* -------------------------------------------------------------------- shield */
+
+let shieldTarget = 0;
+
+function renderShield(state) {
+  shield.hidden = false;
+  const host = state.host || '';
+
+  if (!state.enabled) {
+    shield.classList.add('off');
+    shieldText.textContent = 'Blocking off' + (host ? ' for ' + host : '');
+    shield.title = 'Ad and tracker blocking is off for this site. Click to turn it back on.';
+    return;
+  }
+
+  shield.classList.remove('off');
+  const count = state.blocked || 0;
+  shieldText.textContent =
+    count === 0 ? 'Nothing blocked here' : count === 1 ? '1 tracker blocked' : count + ' trackers blocked';
+  shield.title =
+    'Ad and tracker blocking is on' +
+    (host ? ' for ' + host : '') +
+    '. Click to turn it off for this site.';
+}
+
+async function refreshShield() {
+  const tab = activeTab();
+  let id = 0;
+  if (tab && tab.view) {
+    try {
+      id = tab.view.getWebContentsId();
+    } catch {
+      id = 0;
+    }
+  }
+
+  if (!id) {
+    shieldTarget = 0;
+    shield.hidden = true;
+    return;
+  }
+
+  shieldTarget = id;
+  try {
+    renderShield(await window.search.blocker.stats(id));
+  } catch {
+    shield.hidden = true;
+  }
+}
+
+shield.addEventListener('click', async () => {
+  if (!shieldTarget) return;
+  try {
+    renderShield(await window.search.blocker.toggle(shieldTarget));
+  } catch {
+    /* The switch will correct itself on the next refresh. */
+  }
+});
+
 /* ------------------------------------------------------------------- wiring */
 
 field.addEventListener('focus', () => {
@@ -525,6 +593,8 @@ newTabButton.addEventListener('click', () => {
 document.addEventListener('mousedown', (event) => {
   if (event.target === blank) focusAddress();
 });
+
+window.search.onBlocked(() => refreshShield());
 
 window.search.onCommand((name, arg) => {
   const command = commands[name];

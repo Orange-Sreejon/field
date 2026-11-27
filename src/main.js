@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, Menu, session } = require('electron');
 const path = require('node:path');
+const blocker = require('./blocker');
 
 /** @type {BrowserWindow | null} */
 let win = null;
@@ -98,6 +99,8 @@ app.on('web-contents-created', (_event, contents) => {
   // Nothing on the pages needs camera, mic, location or notifications.
   contents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
 
+  contents.on('destroyed', () => blocker.forget(contents.id));
+
   contents.on('console-message', (_event, level, message, line, sourceId) => {
     if (level >= 2) console.error(`[page] ${message} (${sourceId}:${line})`);
   });
@@ -108,6 +111,9 @@ app.whenReady().then(() => {
   session.defaultSession.setUserAgent(
     session.defaultSession.getUserAgent().replace(/\sElectron\/\S+/, '')
   );
+  blocker.install(session.defaultSession, app.getPath('userData'), {
+    onChange: () => send('blocker-changed'),
+  });
   buildMenu();
   createWindow();
 

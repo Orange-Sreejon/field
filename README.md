@@ -8,6 +8,7 @@ Field is the Windows answer to [Search](https://github.com/driceroland/Search), 
 
 - **One field.** An address goes there; words search with DuckDuckGo. It completes from your own history, and it shows nothing from the network until you press Return.
 - **Tabs down the left.** Favicons, drag to reorder, middle-click to close. Your open tabs come back on the next launch.
+- **Ads and trackers, stopped early.** Known advertising and tracking hosts are cancelled before the request leaves the machine, so there is nothing to download and nothing to draw. It is on by default; click the switch at the bottom of the tab column to turn it off for one site, and it stays off there. The list is a curated set of hostnames (`src/blocker.js`), not a copy of a public filter list — small, readable, and with no other project's licence attached.
 - **Nothing else.** No toolbar, no bookmarks bar, no telemetry. History and session live in the app's own profile on your PC.
 
 ## Running it
@@ -38,4 +39,4 @@ About 100 MB installed, against Search's 14 MB. That difference is the platform:
 
 ## Not in it yet
 
-Blocking ads and trackers, reading mode, picture-in-picture, saved passwords, extensions and sync — each is a Windows-native feature still to be built, not a port of the Mac code.
+Reading mode, picture-in-picture, saved passwords, extensions and sync — each is a Windows-native feature still to be built, not a port of the Mac code.
